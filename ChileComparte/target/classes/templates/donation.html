@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Donaciones - ChileComparte</title>
+
+    <link rel="icon" type="image/png" th:href="@{/images/logoChile2.png}" href="/images/logoChile2.png"/>
+    <link rel="stylesheet" th:href="@{/css/global.css}" href="/css/global.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'DM Sans', sans-serif; }
+        h1, h2, h3, .display { font-family: 'Playfair Display', serif; }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity .6s ease, transform .6s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: none;
+        }
+
+        .card-hover {
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(65,53,137,.12);
+        }
+
+        .amount-btn {
+            transition: all .2s ease;
+            cursor: pointer;
+        }
+        .amount-btn:hover, .amount-btn.active {
+            background: #413589;
+            color: white;
+            border-color: #413589;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #413589, #f97316);
+            border-radius: 9999px;
+            transition: width 1.2s ease;
+        }
+
+        .hero-bg {
+            background: linear-gradient(135deg, #413589 0%, #2f2766 50%, #1a1440 100%);
+        }
+
+        .pattern-overlay {
+            background-image: radial-gradient(circle at 20% 50%, rgba(249,115,22,.15) 0%, transparent 50%),
+            radial-gradient(circle at 80% 20%, rgba(255,255,255,.05) 0%, transparent 40%);
+        }
+    </style>
+</head>
+
+<body class="bg-stone-50 text-stone-800">
+
+<!-- ═══════════════════════════════════════
+     HEADER / NAV
+═══════════════════════════════════════ -->
+<header id="site-header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-white shadow-sm py-3">
+    <div class="container mx-auto px-4 md:px-6 flex items-center justify-between">
+
+        <a href="/" class="flex items-center gap-3">
+            <img src="/images/logoChile.png" class="w-20 h-25" alt="Logo ChileComparte">
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-8">
+            <a href="/" class="text-[15px] font-medium text-[#444] hover:text-[#413589] transition-colors">Inicio</a>
+            <a href="/#audiencia" class="text-[15px] font-medium text-[#444] hover:text-[#413589] transition-colors">Sobre nosotros</a>
+            <a href="/#programas" class="text-[15px] font-medium text-[#444] hover:text-[#413589] transition-colors">Programas</a>
+            <a href="/news" class="text-[15px] font-medium text-[#444] hover:text-[#413589] transition-colors">Actualidad</a>
+            <a href="/#contacto" class="text-[15px] font-medium text-[#444] hover:text-[#413589] transition-colors">Contacto</a>
+        </nav>
+
+        <div class="hidden lg:flex items-center gap-4">
+            <a href="/donation" class="flex items-center gap-2 bg-[#413589] hover:bg-[#342A7C] text-white px-6 py-3 text-sm font-bold tracking-wider transition-colors uppercase rounded-sm">
+                DONACIONES
+                <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
+            </a>
+        </div>
+
+        <button id="menu-toggle" class="lg:hidden p-2 text-[#444]" aria-label="Abrir menú">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+    </div>
+
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-stone-100 px-4">
+        <nav class="flex flex-col gap-4 py-4">
+            <a href="/" class="text-[15px] font-medium text-[#444]">Inicio</a>
+            <a href="/#audiencia" class="text-[15px] font-medium text-[#444]">Sobre nosotros</a>
+            <a href="/#programas" class="text-[15px] font-medium text-[#444]">Programas</a>
+            <a href="/news" class="text-[15px] font-medium text-[#444]">Actualidad</a>
+            <a href="/#contacto" class="text-[15px] font-medium text-[#444]">Contacto</a>
+            <a href="/donaciones" class="inline-block bg-[#413589] text-white px-6 py-3 text-sm font-bold uppercase text-center rounded-sm">DONACIONES</a>
+        </nav>
+    </div>
+</header>
+
+<!-- ═══════════════════════════════════════
+     HERO
+═══════════════════════════════════════ -->
+<section class="hero-bg pattern-overlay pt-36 pb-24 bg-gradient-to-r from-[#413589] to-[#2f2766]">
+    <div class="container mx-auto px-6 text-center">
+
+        <div class="inline-flex items-center gap-2 bg-white/10 text-white/80 text-xs font-semibold tracking-widest uppercase px-4 py-2 rounded-full mb-6">
+            <i data-lucide="heart" class="w-3.5 h-3.5 fill-current text-pink-300"></i>
+            Haz la diferencia hoy
+        </div>
+
+        <h1 class="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight">
+            Tu generosidad<br>
+            <span class="text-pink-300">cambia vidas</span>
+        </h1>
+
+        <p class="text-white/70 text-lg max-w-xl mx-auto mb-10">
+            Cada aporte contribuye directamente a nuestros programas sociales y comunitarios en Chile.
+        </p>
+
+        <a href="#donar"
+           class="inline-flex items-center gap-2 bg-white text-[#413589] hover:bg-gray-100 px-8 py-4 font-bold text-sm uppercase tracking-wider rounded-sm transition-colors">
+            Donar ahora
+            <i data-lucide="arrow-down" class="w-4 h-4"></i>
+        </a>
+
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     MÉTRICAS
+═══════════════════════════════════════ -->
+<section class="py-16 bg-white border-b border-stone-100">
+    <div class="container mx-auto px-6">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+            <div class="reveal">
+                <div class="text-4xl font-bold text-[#413589] mb-1">+2.400</div>
+                <p class="text-stone-500 text-sm">Familias beneficiadas</p>
+            </div>
+            <div class="reveal">
+                <div class="text-4xl font-bold text-[#413589] mb-1">15</div>
+                <p class="text-stone-500 text-sm">Regiones activas</p>
+            </div>
+            <div class="reveal">
+                <div class="text-4xl font-bold text-[#413589] mb-1">8</div>
+                <p class="text-stone-500 text-sm">Años de labor</p>
+            </div>
+            <div class="reveal">
+                <div class="text-4xl font-bold text-[#413589] mb-1">97%</div>
+                <p class="text-stone-500 text-sm">Fondos al impacto directo</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     FORMULARIO DE DONACIÓN
+═══════════════════════════════════════ -->
+<section id="donar" class="py-24 bg-stone-50">
+    <div class="container mx-auto px-6">
+
+        <div class="text-center max-w-2xl mx-auto mb-16">
+            <h2 class="text-orange-600 font-semibold tracking-wide uppercase text-sm mb-3 reveal">Donaciones</h2>
+            <h3 class="text-3xl md:text-4xl font-bold text-stone-800 reveal">Elige cómo quieres apoyar</h3>
+        </div>
+
+        <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-xl border border-stone-100 overflow-hidden reveal">
+
+            <!-- Tabs frecuencia -->
+            <div class="flex border-b border-stone-100">
+                <button onclick="setFrequency('mensual', this)"
+                        class="freq-btn flex-1 py-5 text-sm font-bold uppercase tracking-wider text-[#413589] border-b-2 border-[#413589] transition-colors">
+                    Mensual
+                </button>
+                <button onclick="setFrequency('única', this)"
+                        class="freq-btn flex-1 py-5 text-sm font-bold uppercase tracking-wider text-stone-400 border-b-2 border-transparent hover:text-[#413589] transition-colors">
+                    Donación única
+                </button>
+            </div>
+
+            <div class="p-8 md:p-12">
+
+                <!-- Montos sugeridos -->
+                <p class="text-sm font-semibold text-stone-500 uppercase tracking-wider mb-4">Selecciona un monto</p>
+                <div class="grid grid-cols-3 gap-3 mb-6" id="amounts-grid">
+                    <button onclick="selectAmount(5000, this)" class="amount-btn border-2 border-stone-200 rounded-xl py-4 text-sm font-bold text-stone-700">$5.000</button>
+                    <button onclick="selectAmount(10000, this)" class="amount-btn border-2 border-stone-200 rounded-xl py-4 text-sm font-bold text-stone-700 active bg-[#413589] text-white border-[#413589]">$10.000</button>
+                    <button onclick="selectAmount(20000, this)" class="amount-btn border-2 border-stone-200 rounded-xl py-4 text-sm font-bold text-stone-700">$20.000</button>
+                    <button onclick="selectAmount(50000, this)" class="amount-btn border-2 border-stone-200 rounded-xl py-4 text-sm font-bold text-stone-700">$50.000</button>
+                    <button onclick="selectAmount(100000, this)" class="amount-btn border-2 border-stone-200 rounded-xl py-4 text-sm font-bold text-stone-700">$100.000</button>
+                    <button onclick="selectAmount(0, this)" class="amount-btn border-2 border-stone-200 rounded-xl py-4 text-sm font-bold text-stone-700">Otro</button>
+                </div>
+
+                <!-- Monto personalizado -->
+                <div id="custom-amount" class="hidden mb-6">
+                    <label class="text-sm font-semibold text-stone-500 uppercase tracking-wider mb-2 block">Monto personalizado (CLP)</label>
+                    <input type="number" id="custom-input" placeholder="Ej: 35000"
+                           class="w-full border-2 border-stone-200 rounded-xl px-4 py-3 text-stone-700 font-bold focus:outline-none focus:border-[#413589]">
+                </div>
+
+                <!-- Impacto -->
+                <div id="impact-msg" class="bg-purple-50 border border-purple-100 rounded-xl px-5 py-4 mb-8 flex items-start gap-3">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-[#413589] mt-0.5 shrink-0"></i>
+                    <p class="text-sm text-[#413589] font-medium" id="impact-text">
+                        Con $10.000 mensuales ayudas a proveer materiales educativos a un niño durante un mes.
+                    </p>
+                </div>
+
+                <!-- Datos personales -->
+                <div class="grid md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-stone-600 mb-1">Nombre completo</label>
+                        <input type="text" placeholder="Tu nombre"
+                               class="w-full border-2 border-stone-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#413589]">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-stone-600 mb-1">Correo electrónico</label>
+                        <input type="email" placeholder="tu@correo.cl"
+                               class="w-full border-2 border-stone-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#413589]">
+                    </div>
+                </div>
+                <div class="mb-8">
+                    <label class="block text-sm font-semibold text-stone-600 mb-1">RUT (opcional, para certificado tributario)</label>
+                    <input type="text" placeholder="12.345.678-9"
+                           class="w-full border-2 border-stone-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#413589]">
+                </div>
+
+                <!-- Botón -->
+                <button onclick="handleDonate()"
+                        class="w-full bg-[#413589] hover:bg-[#342A7C] text-white font-bold py-4 rounded-xl text-sm uppercase tracking-wider transition-colors flex items-center justify-center gap-2">
+                    <i data-lucide="heart" class="w-5 h-5 fill-current"></i>
+                    <span id="btn-text">Donar $10.000 mensuales</span>
+                </button>
+
+                <p class="text-center text-xs text-stone-400 mt-4">
+                    Pago seguro · Puedes cancelar en cualquier momento · Recibirás un recibo por correo
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     ¿A QUÉ VA TU DONACIÓN?
+═══════════════════════════════════════ -->
+<section class="py-24 bg-white">
+    <div class="container mx-auto px-6">
+
+        <div class="text-center max-w-2xl mx-auto mb-16">
+            <h2 class="text-orange-600 font-semibold tracking-wide uppercase text-sm mb-3 reveal">Transparencia</h2>
+            <h3 class="text-3xl md:text-4xl font-bold text-stone-800 reveal">¿A dónde va tu aporte?</h3>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+
+            <div class="card-hover bg-stone-50 rounded-3xl p-8 border border-stone-100 reveal text-center">
+                <div class="w-14 h-14 bg-[#413589]/10 rounded-2xl flex items-center justify-center mx-auto mb-5">
+                    <i data-lucide="book-open" class="w-7 h-7 text-[#413589]"></i>
+                </div>
+                <div class="text-3xl font-bold text-[#413589] mb-1">60%</div>
+                <h4 class="font-bold text-stone-800 mb-2">Programas educativos</h4>
+                <p class="text-sm text-stone-500">Materiales, talleres y becas para niños y jóvenes en situación vulnerable.</p>
+            </div>
+
+            <div class="card-hover bg-stone-50 rounded-3xl p-8 border border-stone-100 reveal text-center">
+                <div class="w-14 h-14 bg-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
+                    <i data-lucide="users" class="w-7 h-7 text-orange-500"></i>
+                </div>
+                <div class="text-3xl font-bold text-orange-500 mb-1">27%</div>
+                <h4 class="font-bold text-stone-800 mb-2">Apoyo comunitario</h4>
+                <p class="text-sm text-stone-500">Alimentación, salud preventiva y redes de apoyo para familias.</p>
+            </div>
+
+            <div class="card-hover bg-stone-50 rounded-3xl p-8 border border-stone-100 reveal text-center">
+                <div class="w-14 h-14 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
+                    <i data-lucide="settings" class="w-7 h-7 text-emerald-600"></i>
+                </div>
+                <div class="text-3xl font-bold text-emerald-600 mb-1">13%</div>
+                <h4 class="font-bold text-stone-800 mb-2">Operaciones</h4>
+                <p class="text-sm text-stone-500">Gestión administrativa para que todo funcione con eficiencia.</p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     OTRAS FORMAS DE DONAR
+═══════════════════════════════════════ -->
+<section class="py-24 bg-stone-50">
+    <div class="container mx-auto px-6">
+
+        <div class="text-center max-w-2xl mx-auto mb-16">
+            <h2 class="text-orange-600 font-semibold tracking-wide uppercase text-sm mb-3 reveal">Otras opciones</h2>
+            <h3 class="text-3xl md:text-4xl font-bold text-stone-800 reveal">Más formas de apoyar</h3>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 max-w-3xl mx-auto">
+
+            <div class="card-hover bg-white rounded-3xl p-8 border border-stone-100 shadow-sm reveal">
+                <div class="w-12 h-12 bg-[#413589]/10 rounded-xl flex items-center justify-center mb-5">
+                    <i data-lucide="building-2" class="w-6 h-6 text-[#413589]"></i>
+                </div>
+                <h4 class="font-bold text-stone-800 text-lg mb-2">Transferencia bancaria</h4>
+                <p class="text-sm text-stone-500 mb-4">Realiza tu aporte directamente a nuestra cuenta.</p>
+                <div class="bg-stone-50 rounded-xl p-4 text-sm text-stone-600 space-y-1">
+                    <p><span class="font-semibold">Banco:</span> Banco Estado</p>
+                    <p><span class="font-semibold">Cuenta corriente:</span> 123-456789</p>
+                    <p><span class="font-semibold">RUT:</span> 76.543.210-K</p>
+                    <p><span class="font-semibold">Nombre:</span> ChileComparte</p>
+                    <p><span class="font-semibold">Email:</span> donaciones@chilecomparte.cl</p>
+                </div>
+            </div>
+
+            <div class="card-hover bg-white rounded-3xl p-8 border border-stone-100 shadow-sm reveal">
+                <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center mb-5">
+                    <i data-lucide="handshake" class="w-6 h-6 text-orange-500"></i>
+                </div>
+                <h4 class="font-bold text-stone-800 text-lg mb-2">Donación corporativa</h4>
+                <p class="text-sm text-stone-500 mb-4">¿Tu empresa quiere sumarse? Tenemos programas especiales para organizaciones.</p>
+                <a href="/#contacto"
+                   class="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl text-sm font-bold transition-colors">
+                    Contáctanos
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════ -->
+<footer class="bg-[#1a1440] text-white py-12">
+    <div class="container mx-auto px-6 text-center">
+        <img src="/images/logoChile2.png" class="w-16 mx-auto mb-4 opacity-80" alt="Logo">
+        <p class="text-white/50 text-sm mb-2">© 2025 ChileComparte · Todos los derechos reservados</p>
+        <a href="/" class="text-white/40 hover:text-white/70 text-sm transition-colors">← Volver al inicio</a>
+    </div>
+</footer>
+
+<script>
+    lucide.createIcons();
+
+    // ── Reveal on scroll ──────────────────────────────
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ── Mobile menu ───────────────────────────────────
+    document.getElementById('menu-toggle').addEventListener('click', () => {
+        document.getElementById('mobile-menu').classList.toggle('hidden');
+    });
+
+    // ── Donation logic ────────────────────────────────
+    let selectedAmount = 10000;
+    let frequency = 'mensual';
+
+    const impacts = {
+        5000:   'Con $5.000 ayudas a comprar útiles escolares para un niño.',
+        10000:  'Con $10.000 provees materiales educativos por un mes.',
+        20000:  'Con $20.000 financias una sesión de apoyo psicosocial familiar.',
+        50000:  'Con $50.000 cubres la alimentación de una familia por una semana.',
+        100000: 'Con $100.000 financias un taller comunitario completo.',
+        0:      'Tu aporte, cualquiera sea, marca la diferencia. ¡Gracias!',
+    };
+
+    function selectAmount(amount, btn) {
+        selectedAmount = amount;
+        document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('active', 'bg-[#413589]', 'text-white', 'border-[#413589]'));
+        btn.classList.add('active', 'bg-[#413589]', 'text-white', 'border-[#413589]');
+        document.getElementById('custom-amount').classList.toggle('hidden', amount !== 0);
+        document.getElementById('impact-text').textContent = impacts[amount] || impacts[0];
+        updateBtn();
+    }
+
+    function setFrequency(freq, btn) {
+        frequency = freq;
+        document.querySelectorAll('.freq-btn').forEach(b => {
+            b.classList.remove('text-[#413589]', 'border-[#413589]');
+            b.classList.add('text-stone-400', 'border-transparent');
+        });
+        btn.classList.add('text-[#413589]', 'border-[#413589]');
+        btn.classList.remove('text-stone-400', 'border-transparent');
+        updateBtn();
+    }
+
+    function updateBtn() {
+        const amt = selectedAmount === 0
+            ? (document.getElementById('custom-input').value || '...')
+            : selectedAmount.toLocaleString('es-CL');
+        const label = frequency === 'mensual' ? 'mensuales' : 'únicos';
+        document.getElementById('btn-text').textContent = `Donar $${amt} ${label}`;
+    }
+
+    document.getElementById('custom-input').addEventListener('input', updateBtn);
+
+    function handleDonate() {
+        document.getElementById('donate-modal').classList.remove('hidden');
+    }
+</script>
+
+
+<!-- Modal de confirmación donación -->
+<div id="donate-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4 text-center animate-fade-in">
+        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5">
+            <i data-lucide="heart" class="w-8 h-8 text-green-600 fill-green-600"></i>
+        </div>
+        <h3 class="text-2xl font-bold text-stone-800 mb-2">¡Chile Comparte dice...</h3>
+        <p class="text-stone-500 mb-2 text-lg font-semibold">¡Gracias por tu generosidad!</p>
+        <p class="text-stone-400 mb-6 text-sm">En breve te contactaremos para completar el proceso de donación.</p>
+        <button onclick="document.getElementById('donate-modal').classList.add('hidden')"
+                class="bg-[#413589] hover:bg-[#342A7C] text-white font-bold px-10 py-3 rounded-xl transition-colors shadow-lg">
+            Aceptar
+        </button>
+    </div>
+</div>
+
+</body>
+</html>

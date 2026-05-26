@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Conectamos a emprendedores, familias y empresas chilenas con programas y recursos para fomentar la productividad, el liderazgo y el impacto social." />
+    <title>Chile Comparte – Latinoamérica Comparte Capítulo Chile</title>
+    <link rel="icon" type="image/png" th:href="@{/images/logoChile2.png}" />
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <style>
+        /* ── Paleta de marca ── */
+        :root {
+            --cc-pink:    #EE386A;
+            --cc-purple:  #812B7D;
+            --cc-orange:  #F27222;
+            --cc-blue:    #00AEEF;
+            --cc-violet:  #413589;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        /* ── Slider ── */
+        .slides-container { position: relative; width: 100%; height: 85vh; min-height: 600px; overflow: hidden; }
+        .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s ease; }
+        .slide.active { opacity: 1; z-index: 1; }
+        .slide-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
+        .slide-overlay { position: absolute; inset: 0; }
+
+        /* ── Contadores ── */
+        .counter-val { font-variant-numeric: tabular-nums; }
+
+        /* ── Animaciones al hacer scroll ── */
+        .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+        .reveal.visible { opacity: 1; transform: none; }
+        .reveal-left { opacity: 0; transform: translateX(-20px); transition: opacity 0.5s ease, transform 0.5s ease; }
+        .reveal-left.visible { opacity: 1; transform: none; }
+        .reveal-scale { opacity: 0; transform: scale(0.85); transition: opacity 0.6s ease, transform 0.6s ease; }
+        .reveal-scale.visible { opacity: 1; transform: scale(1); }
+
+        /* ── Mobile menu ── */
+        #mobile-menu { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; }
+        #mobile-menu.open { max-height: 400px; }
+
+        /* ── Mensaje flash (contacto) ── */
+        #flash-message { transition: opacity 0.5s; }
+    </style>
+</head>
+
+<body class="bg-white text-stone-800 font-sans">
+
+<!-- ═══════════════════════════════════════
+     HEADER / NAV
+═══════════════════════════════════════ -->
+<header id="site-header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-white shadow-sm py-3">
+    <div class="container mx-auto px-4 md:px-6 flex items-center justify-between">
+
+        <!-- Logo -->
+        <a href="#" class="flex items-center gap-3">
+
+            <img src="/images/logoChile.png"
+                 class="w-20 h-25"
+                 alt="Logo ChileComparte">
+
+
+
+        </a>
+
+        <!-- Nav desktop -->
+        <nav class="hidden lg:flex items-center gap-8">
+            <a href="#" class="text-[15px] font-medium text-[#444] hover:text-[#413589] transition-colors">Inicio</a>
+            <a href="#audiencia" class="text-[15px] font-medium text-[#444] hover:text-[#413589] transition-colors">Sobre nosotros</a>
+            <a href="#programas" class="text-[15px] font-medium text-[#444] hover:text-[#413589] transition-colors">Programas</a>
+            <a href="#noticias" class="text-[15px] font-medium text-[#444] hover:text-[#413589] transition-colors">Actualidad</a>
+            <a href="#contacto" class="text-[15px] font-medium text-[#444] hover:text-[#413589] transition-colors">Contacto</a>
+        </nav>
+
+        <!-- CTA desktop -->
+        <div class="hidden lg:flex items-center gap-4">
+            <a th:href="@{/donation}" class="flex items-center gap-2 bg-[#413589] hover:bg-[#342A7C] text-white px-6 py-3 text-sm font-bold tracking-wider transition-colors uppercase rounded-sm">
+                DONACIONES
+                <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
+            </a>
+        </div>
+
+        <!-- Hamburger -->
+        <button id="menu-toggle" class="lg:hidden p-2 text-[#444]" aria-label="Abrir menú">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+    </div>
+
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="lg:hidden bg-white border-t border-stone-100 px-4">
+        <nav class="flex flex-col gap-4 py-4">
+            <a href="#" class="text-[15px] font-medium text-[#444]">Inicio</a>
+            <a href="#audiencia" class="text-[15px] font-medium text-[#444]">Sobre nosotros</a>
+            <a href="#programas" class="text-[15px] font-medium text-[#444]">Programas</a>
+            <a href="#noticias" class="text-[15px] font-medium text-[#444]">Actualidad</a>
+            <a href="#contacto" class="text-[15px] font-medium text-[#444]">Contacto</a>
+            <a th:href="@{/donation}" class="inline-block bg-[#413589] text-white px-6 py-3 text-sm font-bold uppercase text-center rounded-sm">DONACIONES</a>
+        </nav>
+    </div>
+</header>
+
+<main class="flex-1">
+
+    <!-- ═══════════════════════════════════════
+         HERO SLIDER
+    ═══════════════════════════════════════ -->
+    <section class="slides-container mt-[72px]" aria-label="Carrusel principal">
+
+        <!-- Slide 1 -->
+        <div class="slide active" id="slide-0">
+            <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1662939438133-e0ac5fd6b665?auto=format&fit=crop&q=80&w=2000')">
+                <div class="slide-overlay bg-[#812B7D]/60 mix-blend-multiply"></div>
+                <div class="slide-overlay bg-stone-900/30"></div>
+            </div>
+            <div class="relative h-full container mx-auto px-6 flex items-center z-10">
+                <div class="max-w-2xl text-white pt-10">
+          <span class="inline-block py-1 px-4 rounded-full bg-white/20 backdrop-blur-sm border border-white/40 text-white text-sm font-bold mb-6 tracking-wide uppercase">
+            Latinoamérica Comparte – Capítulo Chile
+          </span>
+                    <h1 class="text-4xl md:text-6xl lg:text-7xl font-extrabold leading-tight mb-6 drop-shadow-xl">
+                        Creamos oportunidades reales en Chile
+                    </h1>
+                    <p class="text-xl md:text-2xl font-light mb-10 text-white/90 drop-shadow-md leading-relaxed">
+                        Ayudamos a que personas y familias vuelvan a ser productivas y transformen su futuro.
+                    </p>
+                    <a th:href="@{/donation}" class="inline-flex items-center justify-center px-10 py-4 text-lg font-bold uppercase tracking-wider bg-white text-[#812B7D] rounded-full hover:bg-stone-100 transition-all transform hover:scale-105 shadow-2xl">
+                        Donar Ahora
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="slide" id="slide-1">
+            <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1716703435453-a7733d600d68?auto=format&fit=crop&q=80&w=2000')">
+                <div class="slide-overlay bg-[#EE386A]/60 mix-blend-multiply"></div>
+                <div class="slide-overlay bg-stone-900/30"></div>
+            </div>
+            <div class="relative h-full container mx-auto px-6 flex items-center z-10">
+                <div class="max-w-2xl text-white pt-10">
+          <span class="inline-block py-1 px-4 rounded-full bg-white/20 backdrop-blur-sm border border-white/40 text-white text-sm font-bold mb-6 tracking-wide uppercase">
+            Latinoamérica Comparte – Capítulo Chile
+          </span>
+                    <h1 class="text-4xl md:text-6xl lg:text-7xl font-extrabold leading-tight mb-6 drop-shadow-xl">
+                        Transformamos personas para transformar empresas
+                    </h1>
+                    <p class="text-xl md:text-2xl font-light mb-10 text-white/90 drop-shadow-md leading-relaxed">
+                        Acompañamos a organizaciones chilenas comprometidas con su gente.
+                    </p>
+                    <a href="#programas" class="inline-flex items-center justify-center px-10 py-4 text-lg font-bold uppercase tracking-wider bg-white text-[#EE386A] rounded-full hover:bg-stone-100 transition-all transform hover:scale-105 shadow-2xl">
+                        Más información
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dots -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-2 z-20" role="tablist" aria-label="Diapositivas">
+            <button class="slider-dot w-3 h-3 rounded-full bg-white transition-all duration-300 scale-125" data-slide="0" aria-label="Slide 1" aria-selected="true"></button>
+            <button class="slider-dot w-3 h-3 rounded-full bg-white/50 transition-all duration-300 hover:bg-white" data-slide="1" aria-label="Slide 2" aria-selected="false"></button>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         AUDIENCIAS
+    ═══════════════════════════════════════ -->
+    <section id="audiencia" class="py-20 bg-white">
+        <div class="container mx-auto px-4 max-w-6xl">
+            <div class="text-center max-w-4xl mx-auto mb-12 reveal">
+                <p class="text-lg md:text-xl text-gray-500 font-light">
+                    En <span class="font-semibold text-gray-700">Chile Comparte</span> impulsamos el progreso humano y productivo
+                    dentro y fuera de la empresa.<br>Acompañamos a tres públicos principales:
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-0">
+                <!-- Card 1 -->
+                <div class="bg-[#812B7D] text-white px-8 py-16 flex flex-col h-full reveal">
+                    <h3 class="text-2xl md:text-[28px] font-medium leading-tight mb-8">
+                        Personas y familias en procesos de reconstrucción económica
+                    </h3>
+                    <div class="text-[17px] font-light leading-relaxed opacity-90 flex-1 space-y-4">
+                        <p>La llamada pobreza oculta o pobreza vergonzante, esa que no está en las calles. Vive en hogares donde un cambio inesperado – una quiebra, un despido, una enfermedad – desordena la vida y la autoestima.</p>
+                        <p>A estas familias les damos lo más valioso: una oportunidad real para volver a levantarse.</p>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-[#EE386A] text-white px-8 py-16 flex flex-col h-full reveal">
+                    <h3 class="text-2xl md:text-[28px] font-medium leading-tight mb-8">
+                        Emprendedores que quieren crear o fortalecer su negocio
+                    </h3>
+                    <div class="text-[17px] font-light leading-relaxed opacity-90 flex-1">
+                        <p class="mb-4">Dirigimos nuestros esfuerzos hacia los visionarios que sueñan con emprender y estructurar sus ideas de negocio. A través de nuestro programa de altos estudios en:</p>
+                        <ul class="space-y-1 list-disc pl-5">
+                            <li>Mentoría</li>
+                            <li>Crecimiento personal</li>
+                            <li>Estrategia</li>
+                            <li>Finanzas</li>
+                            <li>Marketing</li>
+                            <li>Modelo de negocio</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-[#F27222] text-white px-8 py-16 flex flex-col h-full reveal">
+                    <h3 class="text-2xl md:text-[28px] font-medium leading-tight mb-8">
+                        Empresas comprometidas con su gente
+                    </h3>
+                    <div class="text-[17px] font-light leading-relaxed opacity-90 flex-1">
+                        <p class="mb-4">Apoyamos a las organizaciones a fortalecer:</p>
+                        <ul class="space-y-1 list-disc pl-5 mb-4">
+                            <li>Cultura</li>
+                            <li>Bienestar</li>
+                            <li>Liderazgo</li>
+                            <li>Productividad humana</li>
+                            <li>Vinculación emocional</li>
+                            <li>Sentido de propósito</li>
+                        </ul>
+                        <p>Ya sea acompañando a los colaboradores o a sus familias, transformamos el ADN de tu organización.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         PROGRAMAS
+    ═══════════════════════════════════════ -->
+    <section id="programas" class="py-24 bg-stone-50">
+        <div class="container mx-auto px-4 max-w-6xl">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+                <div class="max-w-2xl">
+                    <h2 class="text-[#812B7D] font-bold tracking-wide uppercase text-sm mb-3 reveal-left">Lo que hacemos</h2>
+                    <h3 class="text-3xl md:text-4xl font-bold text-[#444] reveal-left">Nuestros programas de impacto social</h3>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+
+                <!-- EDIFICA -->
+                <div class="group relative rounded-3xl overflow-hidden shadow-xl border border-stone-100 bg-white flex flex-col h-full reveal">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1627199219038-e8263f729e3d?auto=format&fit=crop&q=80&w=800"
+                             alt="Programa EDIFICA" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-stone-900/30"></div>
+                        <div class="absolute top-6 left-6 flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white border border-white/30">
+                                <i data-lucide="sparkles" class="w-8 h-8"></i>
+                            </div>
+                            <span class="bg-white/90 backdrop-blur px-4 py-1.5 rounded-full text-xs font-bold text-stone-800 uppercase tracking-wider shadow-sm">Emprendimiento</span>
+                        </div>
+                    </div>
+                    <div class="p-8 flex flex-col flex-1">
+                        <h4 class="text-2xl font-bold text-[#444] mb-4">Programa EDIFICA</h4>
+                        <p class="text-stone-600 leading-relaxed mb-8 flex-1 font-light">
+                            Nuestra iniciativa insignia que transforma a personas con potencial emprendedor a través de capacitación intensiva, capital semilla, acompañamiento psicoemocional y mentoría estratégica para asegurar la sostenibilidad de sus negocios y el bienestar de sus familias.
+                        </p>
+                        <button class="w-full py-4 text-white font-bold tracking-wider uppercase text-sm rounded-xl transition-colors shadow-lg bg-[#EE386A] hover:bg-[#D52955]">
+                            Descubrir
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TOP SPEAKERS -->
+                <div class="group relative rounded-3xl overflow-hidden shadow-xl border border-stone-100 bg-white flex flex-col h-full reveal">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&q=80&w=800"
+                             alt="TOP SPEAKERS" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-stone-900/30"></div>
+                        <div class="absolute top-6 left-6 flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white border border-white/30">
+                                <i data-lucide="mic-vocal" class="w-8 h-8"></i>
+                            </div>
+                            <span class="bg-white/90 backdrop-blur px-4 py-1.5 rounded-full text-xs font-bold text-stone-800 uppercase tracking-wider shadow-sm">Cultura y Bienestar</span>
+                        </div>
+                    </div>
+                    <div class="p-8 flex flex-col flex-1">
+                        <h4 class="text-2xl font-bold text-[#444] mb-4">TOP SPEAKERS</h4>
+                        <p class="text-stone-600 leading-relaxed mb-8 flex-1 font-light">
+                            Ciclos de conferencias y charlas inspiracionales dictadas por líderes referentes del ecosistema chileno. Buscamos promover una cultura de resiliencia, liderazgo consciente y bienestar integral en las comunidades y empresas con las que colaboramos.
+                        </p>
+                        <button class="w-full py-4 text-white font-bold tracking-wider uppercase text-sm rounded-xl transition-colors shadow-lg bg-[#812B7D] hover:bg-[#6A2166]">
+                            Descubrir
+                        </button>
+                    </div>
+                </div>
+
+                <!-- NODUS -->
+                <div class="group relative rounded-3xl overflow-hidden shadow-xl border border-stone-100 bg-white flex flex-col h-full reveal">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1640677909806-fe6cfd89730c?auto=format&fit=crop&q=80&w=800"
+                             alt="Programa NODUS" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-stone-900/30"></div>
+                        <div class="absolute top-6 left-6 flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white border border-white/30">
+                                <i data-lucide="compass" class="w-8 h-8"></i>
+                            </div>
+                            <span class="bg-white/90 backdrop-blur px-4 py-1.5 rounded-full text-xs font-bold text-stone-800 uppercase tracking-wider shadow-sm">Liderazgo y Mentalidad</span>
+                        </div>
+                    </div>
+                    <div class="p-8 flex flex-col flex-1">
+                        <h4 class="text-2xl font-bold text-[#444] mb-4">Programa NODUS</h4>
+                        <p class="text-stone-600 leading-relaxed mb-8 flex-1 font-light">
+                            Espacios de formación diseñados para forjar un liderazgo con mentalidad emprendedora. Fomentamos la innovación, el pensamiento resolutivo y la creación de redes (nodos) de colaboración que potencian el impacto social en Santiago y regiones.
+                        </p>
+                        <button class="w-full py-4 text-white font-bold tracking-wider uppercase text-sm rounded-xl transition-colors shadow-lg bg-[#F27222] hover:bg-[#D6611B]">
+                            Descubrir
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         IMPACTO / CONTADORES
+    ═══════════════════════════════════════ -->
+    <section id="impacto" class="py-24 bg-white relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-[#812B7D]/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 bg-[#EE386A]/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
+
+        <div class="container mx-auto px-6 max-w-6xl relative z-10">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <h2 class="text-[#00AEEF] font-bold tracking-wide uppercase text-sm mb-3 reveal">Nuestro Impacto</h2>
+                <h3 class="text-3xl md:text-4xl font-bold text-[#444] reveal">Medimos nuestro éxito por las vidas que transformamos</h3>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
+                <div class="text-center flex flex-col items-center justify-center p-6 rounded-2xl bg-white border border-stone-100 shadow-lg reveal-scale">
+                    <div class="text-4xl md:text-5xl lg:text-6xl font-black mb-4 text-[#812B7D]">
+                        <span class="counter-val" data-target="1200" data-prefix="+">+0</span>
+                    </div>
+                    <div class="text-[#666] font-semibold uppercase tracking-wider text-sm leading-tight">Familias apoyadas</div>
+                </div>
+                <div class="text-center flex flex-col items-center justify-center p-6 rounded-2xl bg-white border border-stone-100 shadow-lg reveal-scale">
+                    <div class="text-4xl md:text-5xl lg:text-6xl font-black mb-4 text-[#EE386A]">
+                        <span class="counter-val" data-target="80" data-prefix="+">+0</span>
+                    </div>
+                    <div class="text-[#666] font-semibold uppercase tracking-wider text-sm leading-tight">Empresas comprometidas</div>
+                </div>
+                <div class="text-center flex flex-col items-center justify-center p-6 rounded-2xl bg-white border border-stone-100 shadow-lg reveal-scale">
+                    <div class="text-4xl md:text-5xl lg:text-6xl font-black mb-4 text-[#F27222]">
+                        <span class="counter-val" data-target="350" data-prefix="+">+0</span>
+                    </div>
+                    <div class="text-[#666] font-semibold uppercase tracking-wider text-sm leading-tight">Emprendedores graduados</div>
+                </div>
+                <div class="text-center flex flex-col items-center justify-center p-6 rounded-2xl bg-white border border-stone-100 shadow-lg reveal-scale">
+                    <div class="text-4xl md:text-5xl lg:text-6xl font-black mb-4 text-[#00AEEF]">
+                        <span class="counter-val" data-target="8" data-suffix=" años">0 años</span>
+                    </div>
+                    <div class="text-[#666] font-semibold uppercase tracking-wider text-sm leading-tight">Años en Chile</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+          TESTIMONIOS
+ ═══════════════════════════════════════ -->
+    <section id="testimonios" class="py-24 bg-stone-50">
+        <div class="container mx-auto px-6">
+
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <h2 class="text-orange-600 font-semibold tracking-wide uppercase text-sm mb-3 reveal">
+                    Testimonios
+                </h2>
+                <h3 class="text-3xl md:text-4xl font-bold text-stone-800 reveal">
+                    Voces que inspiran
+                </h3>
+            </div>
+
+            <!-- SI NO HAY TESTIMONIOS -->
+            <div th:if="${#lists.isEmpty(testimonies)}"
+                 class="text-center text-stone-500">
+                No hay testimonios disponibles.
+            </div>
+
+            <!-- GRID DINÁMICO -->
+            <div class="grid md:grid-cols-3 gap-8"
+                 th:if="${!#lists.isEmpty(testimonies)}">
+
+                <!-- ITERACIÓN -->
+                <div th:each="t : ${testimonies}"
+                     class="bg-white p-8 rounded-3xl shadow-lg border border-stone-100 flex flex-col relative reveal">
+
+                    <!-- icono -->
+                    <div class="absolute top-8 right-8 text-orange-200">
+                        <i data-lucide="quote" class="w-12 h-12 rotate-180"></i>
+                    </div>
+
+                    <!-- HEADER -->
+                    <div class="flex items-center gap-4 mb-6 relative z-10">
+
+                        <img th:if="${t.photoUrl != null}"
+                             th:src="${t.photoUrl}"
+                             alt="foto"
+                             class="w-16 h-16 rounded-full object-cover border-2 border-orange-100"/>
+
+                        <div>
+                            <h4 class="font-bold text-stone-800"
+                                th:text="${t.name}">
+                                Nombre
+                            </h4>
+
+                            <p class="text-sm text-stone-500"
+                               th:text="${t.jobTitle}">
+                                Cargo
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- TEXTO -->
+                    <p class="text-stone-600 leading-relaxed italic flex-1 relative z-10 mb-6"
+                       th:text="${t.text}">
+                        Testimonio...
+                    </p>
+
+                    <!-- REDES -->
+                    <div class="border-t border-stone-100 pt-6 mt-auto flex gap-4">
+
+                        <a th:if="${t.instagramUrl != null}"
+                           th:href="${t.instagramUrl}"
+                           target="_blank"
+                           class="inline-flex items-center gap-2 text-sm font-medium text-stone-500 hover:text-orange-600 transition-colors">
+                            <i data-lucide="instagram" class="w-5 h-5"></i> Instagram
+                        </a>
+
+                        <a th:if="${t.facebookUrl != null}"
+                           th:href="${t.facebookUrl}"
+                           target="_blank"
+                           class="inline-flex items-center gap-2 text-sm font-medium text-stone-500 hover:text-orange-600 transition-colors">
+                            <i data-lucide="facebook" class="w-5 h-5"></i> Facebook
+                        </a>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+      NOTICIAS
+ ═══════════════════════════════════════ -->
+    <section id="noticias" class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+
+            <!-- TÍTULO -->
+            <div class="text-center mb-14">
+                <h3 class="text-3xl md:text-4xl font-extrabold text-[#761486] tracking-tight reveal">
+                    Noticias
+                </h3>
+                <p class="text-stone-500 mt-3 text-sm md:text-base max-w-xl mx-auto">
+                    Últimas publicaciones compartidas por la comunidad
+                </p>
+            </div>
+
+            <!-- GRID -->
+            <div class="grid md:grid-cols-3 gap-10 items-stretch">
+
+                <article th:each="news : ${latestNews}"
+                         class="group flex flex-col bg-white rounded-2xl overflow-hidden shadow-md border border-stone-100 hover:shadow-xl transition-shadow h-full">
+
+                    <div class="relative h-56 overflow-hidden">
+                        <img th:src="${news.imageUrl != null ? news.imageUrl : 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3'}"
+                             th:alt="${news.title}"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    </div>
+
+                    <div class="p-6 flex-1 flex flex-col">
+
+                        <div class="flex items-center gap-2 text-stone-500 text-sm mb-3">
+                            <i data-lucide="calendar" class="w-4 h-4"></i>
+                            <time th:text="${#temporals.format(news.createdAt, 'dd MMMM yyyy')}">fecha</time>
+                        </div>
+
+                        <h4 class="text-xl font-bold text-stone-800 mb-3 line-clamp-2 group-hover:text-[#761486] transition-colors"
+                            th:text="${news.title}">
+                            Título
+                        </h4>
+
+                        <p class="text-stone-600 mb-6 flex-1 line-clamp-3"
+                           th:text="${news.summary}">
+                            resumen
+                        </p>
+
+                        <a th:href="@{'/news/' + ${news.id}}"
+                           class="inline-flex items-center gap-2 font-semibold text-[#EB3464] hover:text-[#761486] transition-colors mt-auto">
+                            Leer más
+                        </a>
+
+                    </div>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════════════
+     SECCIÓN: CTA "Sube tu noticia"
+
+════════════════════════════════════════ -->
+    <section class="py-20 bg-gradient-to-br from-[#812B7D] to-[#413589] relative overflow-hidden">
+
+        <!-- Decoración de fondo -->
+        <div class="absolute top-0 right-0 w-80 h-80 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4 pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-64 h-64 bg-[#EE386A]/20 rounded-full translate-y-1/2 -translate-x-1/4 pointer-events-none"></div>
+
+        <div class="container mx-auto px-6 max-w-5xl relative z-10">
+            <div class="flex flex-col lg:flex-row items-center gap-10 lg:gap-16">
+
+                <!-- Ícono decorativo -->
+                <div class="shrink-0 w-24 h-24 rounded-3xl bg-white/10 border border-white/20 flex items-center justify-center">
+                    <svg class="w-12 h-12 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+                    </svg>
+                </div>
+
+                <!-- Texto -->
+                <div class="flex-1 text-center lg:text-left">
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-white mb-3 leading-tight">
+                        ¿Quieres hacer una publicación?
+                    </h2>
+                    <p class="text-white/70 text-lg mb-8 leading-relaxed max-w-xl">
+                        Los colaboradores y administradores de Chile Comparte pueden subir noticias, eventos y novedades directamente desde el panel de gestión.
+                    </p>
+
+                    <!-- ─── USUARIO NO AUTENTICADO ─── -->
+                    <div sec:authorize="isAnonymous()" class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <a th:href="@{/login}"
+                           class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-[#812B7D] font-bold rounded-full hover:bg-stone-100 transition-all hover:scale-105 shadow-xl text-sm uppercase tracking-wider">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+                            </svg>
+                            Iniciar sesión
+                        </a>
+                        <a th:href="@{/register}"
+                           class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#EE386A] hover:bg-[#D52955] text-white font-bold rounded-full transition-all hover:scale-105 shadow-xl text-sm uppercase tracking-wider">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                            </svg>
+                            Crear cuenta
+                        </a>
+                    </div>
+
+                    <!-- ─── USUARIO AUTENTICADO ─── -->
+                    <div sec:authorize="isAuthenticated()" class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <a  sec:authorize="hasAuthority('ROLE_USER')" th:href="@{/user/news/new}"
+                            class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-[#812B7D] font-bold rounded-full hover:bg-stone-100 transition-all hover:scale-105 shadow-xl text-sm uppercase tracking-wider">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            Subir Publicación
+                        </a>
+                        <!-- ← NUEVO BOTÓN AQUÍ -->
+                        <a sec:authorize="hasAuthority('ROLE_USER')" th:href="@{/user/testimony/new}"
+                           class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#EE386A] hover:bg-[#D52955] text-white font-bold rounded-full transition-all hover:scale-105 shadow-xl text-sm uppercase tracking-wider">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                            </svg>
+                            Compartir Testimonio
+                        </a>
+                        <a  sec:authorize="hasAuthority('ROLE_ADMIN')" th:href="@{/admin/news}"
+                            class="inline-flex items-center justify-center gap-2 px-8 py-4 border-2 border-white/40 text-white font-bold rounded-full hover:border-white hover:bg-white/10 transition-all text-sm uppercase tracking-wider">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+                            </svg>
+                            Ver mis Publicaciones
+                        </a>
+                        <form th:action="@{/logout}" method="post" class="m-0">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button type="submit"
+                                    class="inline-flex items-center justify-center gap-2 px-6 py-4 text-white/60 hover:text-white transition-colors text-sm font-medium">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                </svg>
+                                Cerrar sesión
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Badges informativos ── -->
+            <div class="mt-12 grid sm:grid-cols-3 gap-4">
+                <div class="flex items-center gap-3 bg-white/10 rounded-2xl px-5 py-4 border border-white/15">
+                    <div class="w-9 h-9 rounded-xl bg-[#EE386A]/30 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-white font-semibold text-sm">Acceso seguro</p>
+                        <p class="text-white/60 text-xs">Spring Security + BCrypt</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 bg-white/10 rounded-2xl px-5 py-4 border border-white/15">
+                    <div class="w-9 h-9 rounded-xl bg-[#F27222]/30 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-white font-semibold text-sm">Revisión editorial</p>
+                        <p class="text-white/60 text-xs">Borrador → Publicado</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 bg-white/10 rounded-2xl px-5 py-4 border border-white/15">
+                    <div class="w-9 h-9 rounded-xl bg-[#00AEEF]/30 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-white font-semibold text-sm">Roles de acceso</p>
+                        <p class="text-white/60 text-xs">Admin y colaborador</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+
+    <!-- ═══════════════════════════════════════
+         CONTACTO
+    ═══════════════════════════════════════ -->
+    <section id="contacto" class="py-24 bg-stone-100">
+        <div class="container mx-auto px-6 max-w-6xl">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <h2 class="text-[#EE386A] font-bold tracking-wide uppercase text-sm mb-3 reveal">Contacto</h2>
+                <h3 class="text-3xl md:text-4xl font-bold text-[#444] reveal">Conversemos sobre cómo sumar impacto</h3>
+            </div>
+
+            <!-- Flash message -->
+            <div id="flash-message" class="hidden mb-6 max-w-2xl mx-auto p-4 rounded-xl text-center font-semibold text-white"></div>
+
+            <div class="grid lg:grid-cols-5 gap-0 bg-white rounded-3xl overflow-hidden shadow-2xl border border-stone-100">
+
+                <!-- Info lateral -->
+                <div class="lg:col-span-2 bg-[#812B7D] p-10 lg:p-12 text-white flex flex-col relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-[#EE386A]/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+                    <div class="absolute bottom-0 left-0 w-96 h-96 bg-[#00AEEF]/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
+                    <div class="relative z-10">
+                        <h4 class="text-2xl font-bold mb-6">Información de contacto</h4>
+                        <p class="text-white/80 mb-12 text-sm leading-relaxed">
+                            Ya sea que quieras sumarte como voluntario, llevar nuestros programas a tu empresa, o simplemente saber más de nosotros, ¡estamos aquí para escucharte!
+                        </p>
+                        <div class="space-y-8">
+                            <div class="flex items-start gap-4">
+                                <i data-lucide="mail" class="w-6 h-6 text-[#EE386A] mt-1 shrink-0"></i>
+                                <div>
+                                    <p class="font-semibold">Correo electrónico</p>
+                                    <a href="mailto:hola@chilecomparte.org" class="text-white/80 hover:text-white transition-colors">hola@chilecomparte.org</a>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <i data-lucide="phone" class="w-6 h-6 text-[#EE386A] mt-1 shrink-0"></i>
+                                <div>
+                                    <p class="font-semibold">Teléfono</p>
+                                    <a href="tel:+56912345678" class="text-white/80 hover:text-white transition-colors">+56 9 1234 5678</a>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <i data-lucide="map-pin" class="w-6 h-6 text-[#EE386A] mt-1 shrink-0"></i>
+                                <div>
+                                    <p class="font-semibold">Oficina Central</p>
+                                    <p class="text-white/80">Av. Providencia 1234, Of. 56,<br>Santiago, Chile</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulario -->
+                <div class="lg:col-span-3 p-10 lg:p-12">
+                    <!--
+                      Para Spring Boot: action="/contact" method="POST" th:action="@{/contact}" th:object="${contactRequest}"
+                      Para uso estático: el JS de abajo maneja el submit con preventDefault
+                    -->
+                    <!-- Alerta de éxito contacto -->
+                    <div id="contact-success"
+                         class="hidden mb-6 p-4 rounded-xl flex items-center gap-3 font-semibold text-sm"
+                         style="background:#e7fff1; border:1.5px solid #2ecc71; color:#1e7e34;">
+                        <svg style="width:20px;height:20px;stroke:#1e7e34;fill:none;flex-shrink:0" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        ¡Gracias por contactarte con nosotros! Te responderemos pronto.
+                    </div>
+
+
+                    <form id="contact-form" th:action="@{/contact}" method="POST" class="space-y-6" novalidate>
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label for="nombre_soli" class="text-sm font-semibold text-stone-700">Nombre completo</label>
+                                <input type="text" id="nombre_soli" name="name" required
+                                       class="w-full px-4 py-3 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:ring-2 focus:ring-[#EE386A] focus:border-[#EE386A] outline-none transition-all"
+                                       placeholder="Tu nombre">
+                            </div>
+                            <div class="space-y-2">
+                                <label for="correo_soli" class="text-sm font-semibold text-stone-700">Correo electrónico</label>
+                                <input type="email" id="correo_soli" name="email" required
+                                       class="w-full px-4 py-3 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:ring-2 focus:ring-[#EE386A] focus:border-[#EE386A] outline-none transition-all"
+                                       placeholder="tu@correo.com">
+                            </div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label for="telefono" class="text-sm font-semibold text-stone-700">Teléfono (opcional)</label>
+                                <input type="tel" id="telefono" name="phone"
+                                       class="w-full px-4 py-3 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:ring-2 focus:ring-[#EE386A] focus:border-[#EE386A] outline-none transition-all"
+                                       placeholder="+56 9 XXXXXXXX">
+                            </div>
+                            <div class="space-y-2">
+                                <label for="finalidad" class="text-sm font-semibold text-stone-700">Finalidad</label>
+                                <select id="finalidad" name="purpose" required
+                                        class="w-full px-4 py-3 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:ring-2 focus:ring-[#EE386A] focus:border-[#EE386A] outline-none transition-all text-stone-700">
+                                    <option value="" disabled selected>Selecciona el motivo</option>
+                                    <option value="servicios">Servicios Generales</option>
+                                    <option value="edifica">Programa EDIFICA</option>
+                                    <option value="conferencias">Shows / Conferencias</option>
+                                    <option value="donacion">Quiero donar</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <label for="mensaje" class="text-sm font-semibold text-stone-700">Mensaje</label>
+                            <textarea id="mensaje" name="message" required rows="4"
+                                      class="w-full px-4 py-3 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:ring-2 focus:ring-[#EE386A] focus:border-[#EE386A] outline-none transition-all resize-none"
+                                      placeholder="¿En qué te podemos ayudar?"></textarea>
+                        </div>
+                        <button type="submit"
+                                class="w-full sm:w-auto px-8 py-4 bg-[#413589] hover:bg-[#342A7C] text-white font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors shadow-lg">
+                            <i data-lucide="send" class="w-5 h-5"></i> Enviar mensaje
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+
+
+
+<!-- ═══════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════ -->
+<footer class="bg-stone-900 text-stone-400 pt-16 pb-10">
+    <div class="container mx-auto px-6">
+
+        <!-- GRID PRINCIPAL -->
+        <div class="grid md:grid-cols-4 gap-12 mb-12">
+
+            <!-- BRAND -->
+            <div class="space-y-5">
+
+                <a href="#" class="flex items-center gap-3">
+                    <img src="/images/logoChile2.png"
+                         class="w-28 h-auto"
+                         alt="Chile Comparte Logo">
+                </a>
+
+                <p class="text-sm leading-relaxed text-stone-400">
+                    Nuestra misión es transformar realidades.
+                    Creamos oportunidades para personas en situación de vulnerabilidad
+                    para impulsar su desarrollo y productividad.
+                </p>
+
+                <!-- REDES -->
+                <div class="flex items-center gap-3">
+                    <a href="#" class="w-10 h-10 rounded-full bg-stone-800 flex items-center justify-center hover:bg-[#EB3464] hover:text-white transition">
+                        <i data-lucide="instagram" class="w-5 h-5"></i>
+                    </a>
+
+                    <a href="#" class="w-10 h-10 rounded-full bg-stone-800 flex items-center justify-center hover:bg-[#F3795A] hover:text-white transition">
+                        <i data-lucide="facebook" class="w-5 h-5"></i>
+                    </a>
+
+                    <a href="#" class="w-10 h-10 rounded-full bg-stone-800 flex items-center justify-center hover:bg-[#00A5F0] hover:text-white transition">
+                        <i data-lucide="linkedin" class="w-5 h-5"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- ORGANIZACIÓN -->
+            <div>
+                <h5 class="text-white font-semibold mb-6 text-sm uppercase tracking-wider">
+                    Organización
+                </h5>
+
+                <ul class="space-y-3 text-sm">
+                    <li><a href="#" class="hover:text-white transition">Nuestra historia</a></li>
+                    <li><a href="#" class="hover:text-white transition">A quién acompañamos</a></li>
+                    <li><a href="#" class="hover:text-white transition">Nuestro impacto</a></li>
+                </ul>
+            </div>
+
+            <!-- PROGRAMAS -->
+            <div>
+                <h5 class="text-white font-semibold mb-6 text-sm uppercase tracking-wider">
+                    Programas
+                </h5>
+
+                <ul class="space-y-3 text-sm">
+                    <li><a href="#" class="hover:text-white transition">Programa EDIFICA</a></li>
+                    <li><a href="#" class="hover:text-white transition">Top Speakers</a></li>
+                    <li><a href="#" class="hover:text-white transition">Programa NODUS</a></li>
+                </ul>
+            </div>
+
+            <!-- CONTACTO -->
+            <div>
+                <h5 class="text-white font-semibold mb-6 text-sm uppercase tracking-wider">
+                    Contacto
+                </h5>
+
+                <ul class="space-y-3 text-sm">
+                    <li><a href="#" class="hover:text-white transition">Contacto directo</a></li>
+                    <li><a href="#" class="hover:text-white transition">Términos y condiciones</a></li>
+                    <li><a href="#" class="hover:text-white transition">Política de privacidad</a></li>
+                    <li><a href="#" class="hover:text-white transition">Transparencia</a></li>
+                </ul>
+            </div>
+
+        </div>
+
+        <!-- DIVISOR -->
+        <div class="border-t border-stone-800 pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+
+            <p>
+                © 2026 Latinoamérica Comparte – Capítulo Chile. Todos los derechos reservados.
+            </p>
+
+            <span class="flex items-center gap-1">
+                Hecho con
+                <i data-lucide="heart" class="w-3 h-3 text-[#F3795A] fill-[#F3795A]"></i>
+                para el cambio
+            </span>
+
+        </div>
+
+    </div>
+</footer>
+<!-- ═══════════════════════════════════════
+     SCRIPTS
+═══════════════════════════════════════ -->
+<script>
+    // ── Lucide icons ──
+    lucide.createIcons();
+
+    // ── Mobile menu ──
+    const menuToggle = document.getElementById('menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    menuToggle.addEventListener('click', () => mobileMenu.classList.toggle('open'));
+    mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
+
+    // ── Hero Slider ──
+    const slides = document.querySelectorAll('.slide');
+    const dots   = document.querySelectorAll('.slider-dot');
+    let current  = 0, timer;
+
+    function goTo(idx) {
+        slides[current].classList.remove('active');
+        dots[current].classList.replace('bg-white', 'bg-white/50');
+        dots[current].classList.remove('scale-125');
+        current = idx;
+        slides[current].classList.add('active');
+        dots[current].classList.replace('bg-white/50', 'bg-white');
+        dots[current].classList.add('scale-125');
+    }
+
+    function nextSlide() { goTo((current + 1) % slides.length); }
+
+    function startAuto() { timer = setInterval(nextSlide, 5000); }
+    function stopAuto()  { clearInterval(timer); }
+
+    dots.forEach((dot, i) => dot.addEventListener('click', () => { stopAuto(); goTo(i); startAuto(); }));
+    startAuto();
+
+    // ── Scroll animations ──
+    const observers = [
+        { sel: '.reveal',       cls: 'visible' },
+        { sel: '.reveal-left',  cls: 'visible' },
+        { sel: '.reveal-scale', cls: 'visible' },
+    ];
+
+    observers.forEach(({ sel }) => {
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+        }, { threshold: 0.15 });
+        document.querySelectorAll(sel).forEach(el => io.observe(el));
+    });
+
+    // ── Contadores ──
+    const counterObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const el      = entry.target;
+            const target  = +el.dataset.target;
+            const prefix  = el.dataset.prefix  || '';
+            const suffix  = el.dataset.suffix  || '';
+            const duration = 1800;
+            const start   = performance.now();
+
+            function update(now) {
+                const progress = Math.min((now - start) / duration, 1);
+                const ease     = 1 - Math.pow(1 - progress, 3);
+                const value    = Math.round(ease * target);
+                el.textContent = prefix + value + suffix;
+                if (progress < 1) requestAnimationFrame(update);
+            }
+
+            requestAnimationFrame(update);
+            counterObserver.unobserve(el);
+        });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.counter-val').forEach(el => counterObserver.observe(el));
+
+    // ── Formulario de contacto (fallback estático) ──
+    // Si usas Spring Boot, el formulario envía normalmente con action="/contact".
+    // Este handler solo se activa si el servidor no redirige (e.g. HTML puro).
+    const form    = document.getElementById('contact-form');
+    const flash   = document.getElementById('flash-message');
+
+    function showFlash(msg, success) {
+        flash.textContent = msg;
+        flash.className = 'mb-6 max-w-2xl mx-auto p-4 rounded-xl text-center font-semibold text-white ' +
+            (success ? 'bg-green-600' : 'bg-red-600');
+        flash.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => { flash.className = 'hidden'; }, 5000);
+    }
+
+    // Detectar mensaje flash inyectado por Thymeleaf (atributos data-*)
+    const successMsg = document.body.dataset.successMessage;
+    const errorMsg   = document.body.dataset.errorMessage;
+    if (successMsg) showFlash(successMsg, true);
+    if (errorMsg)   showFlash(errorMsg, false);
+
+    // Mostrar alerta verde si viene sent=true en la URL
+    if (window.location.href.includes('sent=true')) {
+        const alertEl = document.getElementById('contact-success');
+        if (alertEl) {
+            alertEl.classList.remove('hidden');
+            setTimeout(() => {
+                alertEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 300);
+            setTimeout(() => alertEl.classList.add('hidden'), 6000);
+        }
+    }
+</script>
+
+</body>
+</html>
